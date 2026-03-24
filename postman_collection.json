@@ -1,0 +1,940 @@
+{
+  "info": {
+    "_postman_id": "b3c1d8a2-4f7e-4a0b-8d6c-1e9f2a3b5c7d",
+    "name": "Coffee Shop POS",
+    "description": "API Collection untuk sistem Coffee Shop POS (PRD v1.0 & API Contract v1.0).\n\n**Cara penggunaan:**\n1. Import collection ini ke Postman\n2. Import salah satu environment file (Local atau Production)\n3. Jalankan `Auth / Login` — token otomatis tersimpan ke variable `{{token}}`\n4. Semua endpoint lain siap digunakan",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api/v1",
+      "type": "string",
+      "description": "Base URL. Override lewat environment."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "Bearer token. Otomatis diisi setelah Login."
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.success && res.data && res.data.token) {",
+                  "    pm.collectionVariables.set('token', res.data.token);",
+                  "    console.log('Token tersimpan:', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"kasir01\",\n  \"password\": \"secret123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login untuk semua user (owner & cashier). Token otomatis disimpan ke collection variable `{{token}}` via test script."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Logout dan invalidate token aktif."
+          }
+        },
+        {
+          "name": "Me (Profil User)',",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Mendapatkan profil user yang sedang login."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": ["{{base_url}}"],
+              "path": ["categories"],
+              "query": [
+                { "key": "search", "value": "", "description": "Filter nama kategori", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Makanan\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/categories",
+              "host": ["{{base_url}}"],
+              "path": ["categories"]
+            }
+          }
+        },
+        {
+          "name": "Get Category",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/categories/:id",
+              "host": ["{{base_url}}"],
+              "path": ["categories", ":id"],
+              "variable": [{ "key": "id", "value": "cat-uuid-1", "description": "UUID Kategori" }]
+            }
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Non-Kopi\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/categories/:id",
+              "host": ["{{base_url}}"],
+              "path": ["categories", ":id"],
+              "variable": [{ "key": "id", "value": "cat-uuid-1", "description": "UUID Kategori" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/categories/:id",
+              "host": ["{{base_url}}"],
+              "path": ["categories", ":id"],
+              "variable": [{ "key": "id", "value": "cat-uuid-1", "description": "UUID Kategori" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": ["{{base_url}}"],
+              "path": ["products"],
+              "query": [
+                { "key": "search", "value": "", "description": "Filter nama produk", "disabled": true },
+                { "key": "category_id", "value": "", "description": "Filter per kategori (UUID)", "disabled": true },
+                { "key": "is_active", "value": "true", "description": "Filter status aktif (true/false)", "disabled": true },
+                { "key": "in_stock", "value": "true", "description": "Hanya tampil produk dengan stok > 0", "disabled": true },
+                { "key": "page", "value": "1", "description": "Nomor halaman", "disabled": true },
+                { "key": "per_page", "value": "15", "description": "Jumlah per halaman", "disabled": true }
+              ]
+            },
+            "description": "Filter is_active=true&in_stock=true diterapkan secara default di layar kasir."
+          }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Espresso", "type": "text", "description": "Nama produk (wajib)" },
+                { "key": "category_id", "value": "cat-uuid-1", "type": "text", "description": "UUID kategori (wajib)" },
+                { "key": "price", "value": "2000000", "type": "text", "description": "Harga dalam sen. Rp20.000 = 2000000 (wajib)" },
+                { "key": "stock", "value": "100", "type": "text", "description": "Stok awal >= 0 (wajib)" },
+                { "key": "is_active", "value": "true", "type": "text", "description": "Status aktif (opsional, default true)" },
+                { "key": "image", "value": "", "type": "file", "description": "Foto produk jpg/png maks 2MB (opsional)", "disabled": true }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": ["{{base_url}}"],
+              "path": ["products"]
+            },
+            "description": "Menggunakan multipart/form-data karena ada upload foto."
+          }
+        },
+        {
+          "name": "Get Product",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/products/:id",
+              "host": ["{{base_url}}"],
+              "path": ["products", ":id"],
+              "variable": [{ "key": "id", "value": "prod-uuid-1", "description": "UUID Produk" }]
+            }
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "_method", "value": "PUT", "type": "text", "description": "Laravel method spoofing" },
+                { "key": "name", "value": "Espresso Updated", "type": "text" },
+                { "key": "category_id", "value": "cat-uuid-1", "type": "text" },
+                { "key": "price", "value": "2200000", "type": "text", "description": "Harga dalam sen" },
+                { "key": "is_active", "value": "true", "type": "text" },
+                { "key": "image", "value": "", "type": "file", "description": "Foto baru (opsional)", "disabled": true }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/products/:id",
+              "host": ["{{base_url}}"],
+              "path": ["products", ":id"],
+              "variable": [{ "key": "id", "value": "prod-uuid-1", "description": "UUID Produk" }]
+            },
+            "description": "Menggunakan POST + _method=PUT (Laravel method spoofing) karena form-data tidak support PUT di beberapa environment."
+          }
+        },
+        {
+          "name": "Delete Product (Soft)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/products/:id",
+              "host": ["{{base_url}}"],
+              "path": ["products", ":id"],
+              "variable": [{ "key": "id", "value": "prod-uuid-1", "description": "UUID Produk" }]
+            },
+            "description": "Soft delete — produk tidak dihapus dari database, hanya ditandai deleted_at."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock",
+      "item": [
+        {
+          "name": "List Stock",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/stock",
+              "host": ["{{base_url}}"],
+              "path": ["stock"],
+              "query": [
+                { "key": "search", "value": "", "description": "Filter nama produk", "disabled": true },
+                { "key": "category_id", "value": "", "description": "UUID kategori", "disabled": true },
+                { "key": "low_stock", "value": "true", "description": "Hanya tampil stok = 0", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Adjust Stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"manual_add\",\n  \"quantity\": 50,\n  \"notes\": \"Restock dari supplier\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/stock/:product_id/adjust",
+              "host": ["{{base_url}}"],
+              "path": ["stock", ":product_id", "adjust"],
+              "variable": [{ "key": "product_id", "value": "prod-uuid-1", "description": "UUID Produk" }]
+            },
+            "description": "type: manual_add atau manual_subtract. quantity selalu positif. notes wajib diisi."
+          }
+        },
+        {
+          "name": "Stock Movements",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/stock/:product_id/movements",
+              "host": ["{{base_url}}"],
+              "path": ["stock", ":product_id", "movements"],
+              "variable": [{ "key": "product_id", "value": "prod-uuid-1", "description": "UUID Produk" }],
+              "query": [
+                { "key": "start_date", "value": "2026-03-01", "description": "Format Y-m-d", "disabled": true },
+                { "key": "end_date", "value": "2026-03-31", "description": "Format Y-m-d", "disabled": true },
+                { "key": "type", "value": "", "description": "sale | manual_add | manual_subtract", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tables",
+      "item": [
+        {
+          "name": "List Tables",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/tables",
+              "host": ["{{base_url}}"],
+              "path": ["tables"]
+            }
+          }
+        },
+        {
+          "name": "Create Table",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Meja 5\",\n  \"capacity\": 6,\n  \"description\": \"Area outdoor\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/tables",
+              "host": ["{{base_url}}"],
+              "path": ["tables"]
+            }
+          }
+        },
+        {
+          "name": "Get Table",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/tables/:id",
+              "host": ["{{base_url}}"],
+              "path": ["tables", ":id"],
+              "variable": [{ "key": "id", "value": "table-uuid-1", "description": "UUID Meja" }]
+            }
+          }
+        },
+        {
+          "name": "Update Table",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Meja 5 VIP\",\n  \"capacity\": 8,\n  \"description\": \"Area outdoor dengan canopy\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/tables/:id",
+              "host": ["{{base_url}}"],
+              "path": ["tables", ":id"],
+              "variable": [{ "key": "id", "value": "table-uuid-1", "description": "UUID Meja" }]
+            }
+          }
+        },
+        {
+          "name": "Delete Table",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/tables/:id",
+              "host": ["{{base_url}}"],
+              "path": ["tables", ":id"],
+              "variable": [{ "key": "id", "value": "table-uuid-1", "description": "UUID Meja" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cashiers",
+      "item": [
+        {
+          "name": "List Cashiers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"],
+              "query": [
+                { "key": "search", "value": "", "description": "Filter nama atau username", "disabled": true },
+                { "key": "is_active", "value": "true", "description": "Filter status aktif", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Cashier",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siti Rahayu\",\n  \"username\": \"kasir02\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Role selalu cashier — owner tidak dapat membuat akun owner baru lewat API ini."
+          }
+        },
+        {
+          "name": "Get Cashier",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/users/:id",
+              "host": ["{{base_url}}"],
+              "path": ["users", ":id"],
+              "variable": [{ "key": "id", "value": "user-uuid-1", "description": "UUID User" }]
+            }
+          }
+        },
+        {
+          "name": "Update Cashier",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siti Rahayu Updated\",\n  \"username\": \"kasir02\",\n  \"is_active\": true,\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/users/:id",
+              "host": ["{{base_url}}"],
+              "path": ["users", ":id"],
+              "variable": [{ "key": "id", "value": "user-uuid-1", "description": "UUID User" }]
+            },
+            "description": "Field password opsional. Jika tidak dikirim, password lama tetap berlaku."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Promos",
+      "item": [
+        {
+          "name": "List Promos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/promos",
+              "host": ["{{base_url}}"],
+              "path": ["promos"],
+              "query": [
+                { "key": "is_active", "value": "true", "description": "Filter status aktif", "disabled": true },
+                { "key": "available", "value": "true", "description": "Hanya promo aktif & dalam periode berlaku (untuk layar kasir)", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Promo",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Weekend Discount\",\n  \"type\": \"percentage\",\n  \"value\": 10,\n  \"start_date\": \"2026-03-01\",\n  \"end_date\": \"2026-03-31\",\n  \"is_active\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/promos",
+              "host": ["{{base_url}}"],
+              "path": ["promos"]
+            },
+            "description": "type: percentage (value = integer %, mis. 10 untuk 10%) atau fixed (value = sen, mis. 1000000 untuk Rp10.000)."
+          }
+        },
+        {
+          "name": "Get Promo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/promos/:id",
+              "host": ["{{base_url}}"],
+              "path": ["promos", ":id"],
+              "variable": [{ "key": "id", "value": "promo-uuid-1", "description": "UUID Promo" }]
+            }
+          }
+        },
+        {
+          "name": "Update Promo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Weekend Discount Updated\",\n  \"type\": \"percentage\",\n  \"value\": 15,\n  \"start_date\": \"2026-03-01\",\n  \"end_date\": \"2026-04-30\",\n  \"is_active\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/promos/:id",
+              "host": ["{{base_url}}"],
+              "path": ["promos", ":id"],
+              "variable": [{ "key": "id", "value": "promo-uuid-1", "description": "UUID Promo" }]
+            },
+            "description": "Semua field opsional — hanya kirim field yang ingin diubah."
+          }
+        },
+        {
+          "name": "Delete Promo (Soft)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/promos/:id",
+              "host": ["{{base_url}}"],
+              "path": ["promos", ":id"],
+              "variable": [{ "key": "id", "value": "promo-uuid-1", "description": "UUID Promo" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Revenue Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/reports/revenue",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "revenue"],
+              "query": [
+                { "key": "period", "value": "today", "description": "today | this_week | this_month | custom" },
+                { "key": "start_date", "value": "2026-03-01", "description": "Wajib jika period=custom. Format Y-m-d", "disabled": true },
+                { "key": "end_date", "value": "2026-03-31", "description": "Wajib jika period=custom. Format Y-m-d", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Top Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/reports/top-products",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "top-products"],
+              "query": [
+                { "key": "period", "value": "this_month", "description": "today | this_week | this_month | custom" },
+                { "key": "limit", "value": "10", "description": "Jumlah produk yang ditampilkan", "disabled": true },
+                { "key": "start_date", "value": "", "description": "Wajib jika period=custom", "disabled": true },
+                { "key": "end_date", "value": "", "description": "Wajib jika period=custom", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cashier Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/reports/cashier-summary",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "cashier-summary"],
+              "query": [
+                { "key": "period", "value": "this_week", "description": "today | this_week | this_month | custom" },
+                { "key": "start_date", "value": "", "description": "Wajib jika period=custom", "disabled": true },
+                { "key": "end_date", "value": "", "description": "Wajib jika period=custom", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Transactions (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "text/csv" }],
+            "url": {
+              "raw": "{{base_url}}/reports/export/transactions",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "export", "transactions"],
+              "query": [
+                { "key": "start_date", "value": "2026-03-01", "description": "Format Y-m-d (wajib)" },
+                { "key": "end_date", "value": "2026-03-31", "description": "Format Y-m-d (wajib)" }
+              ]
+            },
+            "description": "Mengembalikan file CSV. Kolom: ID Transaksi, Tanggal, Kasir, Meja, Subtotal, Diskon, Total, Metode Bayar, Status."
+          }
+        },
+        {
+          "name": "Export Top Products (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "text/csv" }],
+            "url": {
+              "raw": "{{base_url}}/reports/export/top-products",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "export", "top-products"],
+              "query": [
+                { "key": "period", "value": "this_month" },
+                { "key": "start_date", "value": "", "disabled": true },
+                { "key": "end_date", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Stock Movements (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "text/csv" }],
+            "url": {
+              "raw": "{{base_url}}/reports/export/stock-movements",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "export", "stock-movements"],
+              "query": [
+                { "key": "start_date", "value": "2026-03-01", "description": "Format Y-m-d (wajib)" },
+                { "key": "end_date", "value": "2026-03-31", "description": "Format Y-m-d (wajib)" },
+                { "key": "product_id", "value": "", "description": "UUID Produk (opsional)", "disabled": true }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shifts",
+      "item": [
+        {
+          "name": "Get Active Shift",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/shifts/active",
+              "host": ["{{base_url}}"],
+              "path": ["shifts", "active"]
+            },
+            "description": "Cek apakah kasir yang login memiliki shift aktif. Mengembalikan data null jika tidak ada."
+          }
+        },
+        {
+          "name": "Open Shift",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"opening_cash\": 50000000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/shifts/open",
+              "host": ["{{base_url}}"],
+              "path": ["shifts", "open"]
+            },
+            "description": "opening_cash dalam satuan sen. Rp500.000 = 50000000."
+          }
+        },
+        {
+          "name": "Close Shift",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"closing_cash\": 62500000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/shifts/close",
+              "host": ["{{base_url}}"],
+              "path": ["shifts", "close"]
+            },
+            "description": "closing_cash = jumlah uang fisik di laci kas saat tutup shift (dalam sen)."
+          }
+        },
+        {
+          "name": "Shift Transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/shifts/:id/transactions",
+              "host": ["{{base_url}}"],
+              "path": ["shifts", ":id", "transactions"],
+              "variable": [{ "key": "id", "value": "shift-uuid-1", "description": "UUID Shift" }],
+              "query": [
+                { "key": "status", "value": "", "description": "pending | paid | cancelled", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true }
+              ]
+            },
+            "description": "Cashier hanya dapat akses shift miliknya sendiri. Owner dapat akses semua shift."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "shift_id", "value": "", "description": "(Owner only) UUID Shift", "disabled": true },
+                { "key": "status", "value": "", "description": "pending | checkout | paid | cancelled", "disabled": true },
+                { "key": "start_date", "value": "", "description": "(Owner only) Format Y-m-d", "disabled": true },
+                { "key": "end_date", "value": "", "description": "(Owner only) Format Y-m-d", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"table_id\": \"table-uuid-1\",\n  \"notes\": \"Extra sugar untuk kopi\",\n  \"items\": [\n    { \"product_id\": \"prod-uuid-1\", \"quantity\": 2 },\n    { \"product_id\": \"prod-uuid-2\", \"quantity\": 1 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "table_id dan notes opsional. items wajib minimal 1. Kasir harus punya shift aktif (BR-05)."
+          }
+        },
+        {
+          "name": "Get Order",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/orders/:id",
+              "host": ["{{base_url}}"],
+              "path": ["orders", ":id"],
+              "variable": [{ "key": "id", "value": "order-uuid-1", "description": "UUID Order" }]
+            }
+          }
+        },
+        {
+          "name": "Apply / Remove Promo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"promo_id\": \"promo-uuid-1\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/:id/promo",
+              "host": ["{{base_url}}"],
+              "path": ["orders", ":id", "promo"],
+              "variable": [{ "key": "id", "value": "order-uuid-1", "description": "UUID Order" }]
+            },
+            "description": "Kirim promo_id berisi UUID untuk menerapkan promo. Kirim promo_id: null untuk melepas promo. Hanya berlaku saat order status=pending."
+          }
+        },
+        {
+          "name": "Checkout (Midtrans Snap)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/orders/:id/checkout",
+              "host": ["{{base_url}}"],
+              "path": ["orders", ":id", "checkout"],
+              "variable": [{ "key": "id", "value": "order-uuid-1", "description": "UUID Order" }]
+            },
+            "description": "Inisiasi pembayaran via Midtrans Snap. Status order berubah pending → checkout. Response berisi snap_token untuk membuka payment popup."
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/orders/:id",
+              "host": ["{{base_url}}"],
+              "path": ["orders", ":id"],
+              "variable": [{ "key": "id", "value": "order-uuid-1", "description": "UUID Order" }]
+            },
+            "description": "Batalkan order. Hanya bisa dilakukan saat status=pending. Order dengan status paid tidak dapat dibatalkan (BR-13)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Webhook Midtrans",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction_time\": \"2026-03-24 14:35:00\",\n  \"transaction_status\": \"settlement\",\n  \"transaction_id\": \"midtrans-txn-abc123\",\n  \"order_id\": \"order-uuid-1\",\n  \"payment_type\": \"gopay\",\n  \"gross_amount\": \"58500.00\",\n  \"signature_key\": \"abc123hash...\",\n  \"settlement_time\": \"2026-03-24 14:35:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/webhook",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "webhook"]
+            },
+            "description": "Endpoint ini dipanggil oleh Midtrans, bukan client. Tidak memerlukan Bearer token — validasi lewat signature_key dari Midtrans. Gunakan untuk simulasi webhook saat testing."
+          }
+        },
+        {
+          "name": "Get Payment Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/payments/:order_id",
+              "host": ["{{base_url}}"],
+              "path": ["payments", ":order_id"],
+              "variable": [{ "key": "order_id", "value": "order-uuid-1", "description": "UUID Order" }]
+            },
+            "description": "Cek status pembayaran untuk satu order. Mengembalikan null jika belum ada record payment."
+          }
+        }
+      ]
+    }
+  ]
+}
