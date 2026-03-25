@@ -22,13 +22,13 @@
 - [x] Migration: `categories` (UUID PK, name unique)
 - [x] Migration: `products` (UUID PK, FK category_id, name, price BIGINT, image_url, stock, is_active, soft delete)
 - [x] Migration: `tables` (UUID PK, name unique, capacity, description)
-- [ ] Migration: `promos` (UUID PK, name, type enum, value BIGINT, start_date, end_date, is_active, soft delete)
-- [ ] Migration: `shifts` (UUID PK, FK user_id, status enum, opening_cash, closing_cash, cash_difference, opened_at, closed_at)
-- [ ] Migration: `orders` (UUID PK, FK shift_id/user_id/table_id/promo_id, status enum, subtotal, discount_amount, total, midtrans fields, notes, paid_at)
-- [ ] Migration: `order_items` (UUID PK, FK order_id/product_id, product_name snapshot, unit_price snapshot, quantity, subtotal)
-- [ ] Migration: `payments` (UUID PK, FK order_id, midtrans fields, status enum, amount, payment_type, raw_notification JSON, paid_at)
-- [ ] Migration: `stock_movements` (UUID PK, FK product_id/user_id, type enum, quantity_change, stock_before, stock_after, reference_id, notes)
-- [ ] Jalankan semua migration dan verifikasi FK & constraint
+- [x] Migration: `promos` (UUID PK, name, type enum, value BIGINT, start_date, end_date, is_active, soft delete)
+- [x] Migration: `shifts` (UUID PK, FK user_id, status enum, opening_cash, closing_cash, cash_difference, opened_at, closed_at)
+- [x] Migration: `orders` (UUID PK, FK shift_id/user_id/table_id/promo_id, status enum, subtotal, discount_amount, total, midtrans fields, notes, paid_at)
+- [x] Migration: `order_items` (UUID PK, FK order_id/product_id, product_name snapshot, unit_price snapshot, quantity, subtotal)
+- [x] Migration: `payments` (UUID PK, FK order_id, midtrans fields, status enum, amount, payment_type, raw_notification JSON, paid_at)
+- [x] Migration: `stock_movements` (UUID PK, FK product_id/user_id, type enum, quantity_change, stock_before, stock_after, reference_id, notes)
+- [x] Jalankan semua migration dan verifikasi FK & constraint
 
 ### 1.3 Eloquent Models
 - [ ] Model `User` — UUID trait, hidden password, role cast, relasi: shifts, orders, stockMovements
