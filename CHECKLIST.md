@@ -9,18 +9,19 @@
 ## Phase 1: Project Setup & Foundation
 
 ### 1.1 Inisialisasi Proyek
-- [ ] Buat project Laravel baru
-- [ ] Setup konfigurasi database MySQL
-- [ ] Install dependencies: Sanctum, Midtrans SDK, UUID package
-- [ ] Konfigurasi `.env` (DB, Midtrans keys, app timezone `Asia/Jakarta`)
-- [ ] Setup base API response helper (standard format: `success`, `message`, `data`, `errors`)
-- [ ] Setup API route prefix `/api/v1`
+- [x] Buat project Laravel baru
+- [x] Setup konfigurasi database MySQL & Redis via docker-compose
+- [x] Install dependencies: Sanctum, Midtrans SDK, UUID package, predis/predis (untuk Redis client)
+- [x] Konfigurasi `.env` (DB MySQL, Midtrans keys, app timezone `Asia/Jakarta`)
+- [x] Setup Redis di `.env` (Ubah `SESSION_DRIVER`, `CACHE_STORE`, dan `QUEUE_CONNECTION` menjadi `redis`)
+- [x] Setup base API response helper (standard format: `success`, `message`, `data`, `errors`)
+- [x] Setup API route prefix `/api/v1`
 
 ### 1.2 Database Migrations
-- [ ] Migration: `users` (UUID PK, name, username, password, role enum, is_active)
-- [ ] Migration: `categories` (UUID PK, name unique)
-- [ ] Migration: `products` (UUID PK, FK category_id, name, price BIGINT, image_url, stock, is_active, soft delete)
-- [ ] Migration: `tables` (UUID PK, name unique, capacity, description)
+- [x] Migration: `users` (UUID PK, name, username, password, role enum, is_active)
+- [x] Migration: `categories` (UUID PK, name unique)
+- [x] Migration: `products` (UUID PK, FK category_id, name, price BIGINT, image_url, stock, is_active, soft delete)
+- [x] Migration: `tables` (UUID PK, name unique, capacity, description)
 - [ ] Migration: `promos` (UUID PK, name, type enum, value BIGINT, start_date, end_date, is_active, soft delete)
 - [ ] Migration: `shifts` (UUID PK, FK user_id, status enum, opening_cash, closing_cash, cash_difference, opened_at, closed_at)
 - [ ] Migration: `orders` (UUID PK, FK shift_id/user_id/table_id/promo_id, status enum, subtotal, discount_amount, total, midtrans fields, notes, paid_at)
